@@ -71,6 +71,18 @@ class AuthTest extends TestCase
         $this->assertNull($Auth->getPasswordResetControl());
     }
 
+    public function testLoginContentSecurityPolicySourcesAllowFacebookSdkAndLoginStatus(): void
+    {
+        $sources = Auth::getLoginContentSecurityPolicySources();
+
+        self::assertSame([
+            'https://connect.facebook.net/en_US/sdk.js',
+            'https://connect.facebook.net/en_US/bundle/sdk.js/'
+        ], $sources['script-src']);
+        self::assertContains('https://www.facebook.com/x/oauth/status', $sources['connect-src']);
+        self::assertContains('https://staticxx.facebook.com/x/connect/xd_arbiter/', $sources['frame-src']);
+    }
+
     public function testAuthDeclaresBooleanResult(): void
     {
         $returnType = (new ReflectionMethod(Auth::class, 'auth'))->getReturnType();

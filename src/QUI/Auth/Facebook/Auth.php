@@ -10,6 +10,7 @@ use QUI\Database\Exception;
 use QUI\ExceptionStack;
 use QUI\Locale;
 use QUI\Users\AbstractAuthenticator;
+use QUI\Users\Auth\LoginContentSecurityPolicyProviderInterface;
 use RuntimeException;
 use Throwable;
 
@@ -20,7 +21,7 @@ use function is_string;
  *
  * Authentication handler for Facebook authentication
  */
-class Auth extends AbstractAuthenticator
+class Auth extends AbstractAuthenticator implements LoginContentSecurityPolicyProviderInterface
 {
     /**
      * User that is to be authenticated
@@ -218,6 +219,29 @@ class Auth extends AbstractAuthenticator
     public static function getLoginControl(): ?Control
     {
         return new QUI\Auth\Facebook\Controls\Login();
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function getLoginContentSecurityPolicySources(): array
+    {
+        return [
+            'script-src' => [
+                'https://connect.facebook.net/en_US/sdk.js',
+                'https://connect.facebook.net/en_US/bundle/sdk.js/'
+            ],
+            'connect-src' => [
+                'https://connect.facebook.net/app_config/json/',
+                'https://www.facebook.com/fed_cm/config.json',
+                'https://www.facebook.com/x/oauth/status'
+            ],
+            'frame-src' => [
+                'https://staticxx.facebook.com/x/connect/xd_arbiter/',
+                'https://www.facebook.com/x/connect/xd_arbiter/'
+            ],
+            'img-src' => ['https://connect.facebook.net/rsrc.php/']
+        ];
     }
 
     /**

@@ -19,7 +19,7 @@
   },
   "require": {
     "php": "^8.2",
-    "quiqqer/core": "^2.24",
+    "quiqqer/core": "^2.45.0",
     "league/oauth2-facebook": "^2",
     "quiqqer/frontend-users": "^2.8"
   },
